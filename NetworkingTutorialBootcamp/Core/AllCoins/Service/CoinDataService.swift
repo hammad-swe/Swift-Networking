@@ -8,7 +8,38 @@
 import Foundation
 
 class CoinDataService {
-    func fetchCoin(coin : String, completion: @escaping(Double) -> Void ) {
+    
+    private  let urlString = "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=20&page=1&sparkline=false&price_change_pecentage=24h&locale=en"
+    
+    func fetchCoins(completion: @escaping ([Coin]) -> Void) {
+        guard let url = URL(string: urlString) else {
+            completion([])
+            return
+        }
+        
+        URLSession.shared.dataTask(with: url) { data, response, error in
+            // Optionally handle error/response status here
+            guard let data = data else {
+                completion([])
+                return
+            }
+            
+            guard let coins = try? JSONDecoder().decode([Coin].self, from: data) else {
+                print("DEBUG: Failed to decode Coins")
+                completion([])
+                return
+            }
+            // You can still log if desired
+            for coin in coins {
+                print("DEBUG: Coin Id : \(coin.id)")
+            }
+            print("DEBUG: Coins Decoded : \(coins)")
+            completion(coins)
+        }.resume()
+        
+    }
+    
+    func fetchPrice(coin : String, completion: @escaping(Double) -> Void ) {
        let urlString = "https://api.coingecko.com/api/v3/simple/price?ids=\(coin)&vs_currencies=pkr"
         guard let url = URL(string: urlString) else {return}
         
@@ -16,17 +47,14 @@ class CoinDataService {
             // check error
         if let error = error {
             print("DEBUG: Failed with error: \(error.localizedDescription)")
-//                self.errorMessage = error.localizedDescription
             return
         }
             
             //https connetion
             guard let httpResponse = response as? HTTPURLResponse else {
-//                    self.errorMessage = "Bad Http Response"
                 return
             }
             guard httpResponse.statusCode == 200 else {
-//                    self.errorMessage = "Failed to fetch with Status Code : \(httpResponse.statusCode)"
                 return
             }
             print("Response Code is \(httpResponse.statusCode)")
@@ -40,10 +68,9 @@ class CoinDataService {
             }
         guard let price = value["pkr"] else {return}
             
-//                self.coin = coin.capitalized
-//                self.price = "PKR\(price)"
             print("DEBUG: Price in service is \(price)")
             completion(price)
         }.resume()
     }
 }
+

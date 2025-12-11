@@ -17,11 +17,22 @@ class CoinsViewModel : ObservableObject {
     
   
     init() {
-        fetchPrice(coin: "bitcoin")
+//        fetchPrice(coin: "bitcoin")
+        fetchCoins()
+    }
+    func fetchCoins(){
+        service.fetchCoins { coins in
+            for coin in coins {
+                print("DEBUG: Coin n view model in \(coin.name)")
+            }
+            
+        }
+        
     }
     
+    
     func fetchPrice(coin : String) {
-        service.fetchCoin(coin: coin) { priceFromService in
+        service.fetchPrice(coin: coin) { priceFromService in
             DispatchQueue.main.async{
                 self.price = "PKR\(priceFromService)"
                 self.coin = coin
@@ -30,3 +41,4 @@ class CoinsViewModel : ObservableObject {
         }
     }
 }
+
