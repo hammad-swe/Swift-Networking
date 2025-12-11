@@ -17,11 +17,23 @@ class CoinsViewModel : ObservableObject {
   
     init() {
 //        fetchPrice(coin: "bitcoin")
-        fetchCoins()
+        Task {try await  fetchCoins()}
     }
-    func fetchCoins(){
+    
+    func fetchCoins() async throws {
+        self.coins =  try await service.fetchCoins()
+    }
+    
+    func fetchCoinsWithResultHandler(){
         
-        
+        service.fetchCoinsWithResult { [weak self] result in
+            switch result {
+            case .success(let coins):
+                self?.coins = coins
+            case .failure(let error):
+                self?.errorMessage = error.localizedDescription
+            }
+        }
 //        service.fetchCoins { coins, error in
 //            DispatchQueue.main.async{
 //                if let error = error {
@@ -31,14 +43,6 @@ class CoinsViewModel : ObservableObject {
 //                self.coins = coins ?? []
 //            }
         
-        service.fetchCoinsWithResult { result in
-            switch result {
-            case .success(let coins):
-                self.coins = coins
-            case .failure(let error):
-                self.errorMessage = error.localizedDescription
-            }
-        }
 //            for coin in coins {
 //                print("DEBUG: Coin n view model in \(coin.name)")
 //            }
