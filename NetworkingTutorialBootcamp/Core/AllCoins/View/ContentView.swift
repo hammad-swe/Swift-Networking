@@ -10,15 +10,36 @@ import SwiftUI
 struct ContentView: View {
     @StateObject var viewModel = CoinsViewModel()
     var body: some View {
-        VStack {
-            if let errorMessage = viewModel.errorMessage{
-                Text(errorMessage)
-            }
-            else{
-                Text("\(viewModel.coin): \(viewModel.price)")
+        List{
+            ForEach(viewModel.coins){ coins in
+                HStack(spacing: 12){
+                    Text("\(coins.marketCapRank)")
+                        .foregroundColor(.gray)
+                    
+                    VStack(alignment: .leading, spacing: 4){
+                        Text(coins.name)
+                            .fontWeight(.semibold)
+                        
+                        Text(coins.symbol.uppercased())
+                    }
+                }
+                .font(.footnote)
             }
         }
-        .padding()
+        .overlay {
+            if let error = viewModel.errorMessage{
+                Text(error)
+            }
+        }
+//        VStack {
+//            if let errorMessage = viewModel.errorMessage{
+//                Text(errorMessage)
+//            }
+//            else{
+//                Text("\(viewModel.coin): \(viewModel.price)")
+//            }
+//        }
+//        .padding()
     }
 }
 
